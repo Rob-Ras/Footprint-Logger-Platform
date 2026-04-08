@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - Footprint Logger</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h1>User Dashboard</h1>
+    <p class="subtitle">Track your emissions and progress</p>
+
+    <div class="card">
+      <button id="logoutBtn">Logout</button>
+    </div>
+
+    <div class="card">
+      <h2>Add Activity</h2>
+      <form id="activityForm">
+        <input type="text" id="activityName" placeholder="Activity Name" required />
+        <select id="category" required>
+          <option value="">Select category</option>
+          <option value="food">Food</option>
+          <option value="transport">Transport</option>
+          <option value="energy">Energy</option>
+        </select>
+        <input type="number" id="co2Value" placeholder="CO2 Value (kg)" step="0.01" required />
+        <button type="submit">Add Activity</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Dashboard Summary</h2>
+      <p id="totalEmissions"></p>
+      <p id="highestCategory"></p>
+      <p id="communityAverage"></p>
+      <p id="weeklyTotal"></p>
+      <p id="streak"></p>
+    </div>
+
+    <div class="card">
+      <h2>Activity Logs</h2>
+      <ul id="activityList"></ul>
+    </div>
+
+    <div class="card">
+      <h2>Emissions by Category</h2>
+      <canvas id="emissionsChart"></canvas>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
