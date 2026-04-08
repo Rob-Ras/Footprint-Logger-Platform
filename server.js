@@ -27,7 +27,11 @@ const userSchema = new mongoose.Schema({
 const activitySchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   name: { type: String, required: true },
-  category: { type: String, enum: ["food", "transport", "energy"], required: true },
+  category: {
+    type: String,
+    enum: ["food", "transport", "energy"],
+    required: true
+  },
   co2Value: { type: Number, required: true },
   date: { type: Date, default: Date.now }
 });
@@ -155,7 +159,7 @@ app.get("/api/dashboard", authMiddleware, async (req, res) => {
       energy: 0
     };
 
-    userActivities.forEach(activity => {
+    userActivities.forEach((activity) => {
       categoryTotals[activity.category] += activity.co2Value;
     });
 
@@ -169,38 +173,68 @@ app.get("/api/dashboard", authMiddleware, async (req, res) => {
       }
     }
 
+    let personalizedTip = "Start logging more activities to receive personalized tips.";
+
+    if (highestCategory === "transport") {
+      personalizedTip = "Transport is your highest-emission category. Try reducing car trips, carpooling, walking, or using public transportation.";
+    } else if (highestCategory === "food") {
+      personalizedTip = "Food is your highest-emission category. Try reducing meat consumption and choosing more plant-based meals during the week.";
+    } else if (highestCategory === "energy") {
+      personalizedTip = "Energy is your highest-emission category. Try turning off unused appliances, using energy-efficient lighting, and reducing electricity usage.";
+    }
+
     const allActivities = await Activity.find();
     const totalAll = allActivities.reduce((sum, item) => sum + item.co2Value, 0);
-    const communityAverage = allActivities.length > 0
-      ? totalAll / allActivities.length
-      : 0;
+    const communityAverage = allActivities.length > 0 ? totalAll / allActivities.length : 0;
 
     const now = new Date();
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(now.getDate() - 7);
 
     const weeklyActivities = userActivities.filter(
-      activity => new Date(activity.date) >= sevenDaysAgo
+      (activity) => new Date(activity.date) >= sevenDaysAgo
     );
 
     const weeklyTotal = weeklyActivities.reduce((sum, item) => sum + item.co2Value, 0);
 
     const uniqueDays = new Set(
-      weeklyActivities.map(activity => new Date(activity.date).toDateString())
+      weeklyActivities.map((activity) => new Date(activity.date).toDateString())
     );
 
     const streak = uniqueDays.size;
+
+    const weeklyGoalPercentage = 10;
+    const targetWeeklyEmissions =
+      weeklyTotal > 0 ? weeklyTotal * (1 - weeklyGoalPercentage / 100) : 0;
+
+    const currentWeekProgress = weeklyTotal - targetWeeklyEmissions;
+
+    let goalStatus = "No goal available yet.";
+    if (weeklyTotal === 0) {
+      goalStatus = "Log activities this week to generate a reduction goal.";
+    } else if (weeklyTotal <= targetWeeklyEmissions) {
+      goalStatus = "You are on track with your weekly reduction goal.";
+    } else {
+      goalStatus = "You are above your weekly reduction goal. Try following the personalized tip to reduce emissions.";
+    }
 
     res.json({
       totalEmissions,
       categoryTotals,
       highestCategory,
+      highestValue,
+      personalizedTip,
       communityAverage,
       weeklyTotal,
       streak,
+      weeklyGoalPercentage,
+      targetWeeklyEmissions,
+      currentWeekProgress,
+      goalStatus,
       logs: userActivities
     });
   } catch (error) {
+    console.error("Dashboard route error:", error);
     res.status(500).json({ message: "Error fetching dashboard data" });
   }
 });
@@ -209,6 +243,8 @@ app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
-app.listen(process.env.PORT, () => {
-  console.log(`Server running on port ${process.env.PORT}`);
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });

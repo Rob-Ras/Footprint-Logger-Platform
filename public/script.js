@@ -10,6 +10,10 @@ const highestCategoryText = document.getElementById("highestCategory");
 const communityAverageText = document.getElementById("communityAverage");
 const weeklyTotalText = document.getElementById("weeklyTotal");
 const streakText = document.getElementById("streak");
+const personalizedTipText = document.getElementById("personalizedTip");
+const weeklyGoalText = document.getElementById("weeklyGoal");
+const goalProgressText = document.getElementById("goalProgress");
+const goalStatusText = document.getElementById("goalStatus");
 const logoutBtn = document.getElementById("logoutBtn");
 
 let emissionsChart;
@@ -89,6 +93,22 @@ async function loadDashboard() {
   communityAverageText.textContent = `Community Average per Activity: ${data.communityAverage.toFixed(2)} kg CO2`;
   weeklyTotalText.textContent = `Weekly Total: ${data.weeklyTotal.toFixed(2)} kg CO2`;
   streakText.textContent = `Weekly Logging Streak: ${data.streak} day(s)`;
+
+  if (personalizedTipText) {
+    personalizedTipText.textContent = `Personalized Tip: ${data.personalizedTip}`;
+  }
+
+  if (weeklyGoalText) {
+    weeklyGoalText.textContent = `Weekly Goal: Reduce emissions by ${data.weeklyGoalPercentage}% (Target: ${data.targetWeeklyEmissions.toFixed(2)} kg CO2)`;
+  }
+
+  if (goalProgressText) {
+    goalProgressText.textContent = `Goal Progress Difference: ${data.currentWeekProgress.toFixed(2)} kg CO2`;
+  }
+
+  if (goalStatusText) {
+    goalStatusText.textContent = `Goal Status: ${data.goalStatus}`;
+  }
 
   if (activityList) {
     activityList.innerHTML = "";
