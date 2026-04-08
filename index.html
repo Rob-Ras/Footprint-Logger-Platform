@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Footprint Logger Platform</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h1>Footprint Logger Platform</h1>
+    <p class="subtitle">Track your daily carbon-emitting activities</p>
+
+    <div class="card">
+      <h2>Log Activity</h2>
+      <form id="activityForm">
+        <div class="form-group">
+          <label for="activityName">Activity Name</label>
+          <input type="text" id="activityName" placeholder="e.g. Car travel" required />
+        </div>
+
+        <div class="form-group">
+          <label for="category">Category</label>
+          <select id="category" required>
+            <option value="">Select category</option>
+            <option value="food">Food</option>
+            <option value="transport">Transport</option>
+            <option value="energy">Energy</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="co2Value">CO2 Value (kg)</label>
+          <input type="number" id="co2Value" step="0.01" min="0" placeholder="e.g. 2.5" required />
+        </div>
+
+        <button type="submit">Add Activity</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Running Total</h2>
+      <p id="totalEmissions">Total Emissions: 0.00 kg CO2</p>
+    </div>
+
+    <div class="card">
+      <h2>Filter Activities</h2>
+      <select id="filterCategory">
+        <option value="all">All Categories</option>
+        <option value="food">Food</option>
+        <option value="transport">Transport</option>
+        <option value="energy">Energy</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <h2>Logged Activities</h2>
+      <ul id="activityList"></ul>
+    </div>
+
+    <div class="card">
+      <h2>Visual Summary</h2>
+      <canvas id="emissionsChart"></canvas>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
